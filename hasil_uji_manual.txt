@@ -1,0 +1,28 @@
+=== HASIL UJI MANUAL TERMINAL WSL (10 COOKIE DUMMY, HAPUS 5: id 1..5) ===
+OS     : Ubuntu 24.04.5 LTS
+Kernel : 6.18.58.1-microsoft-standard-WSL2
+SQLite : 3.45.1
+
+Kode | Skenario                                     | Size .db | Size WAL | SQL Akt/H | .db   | .db-wal | Recovery Rate  | SHA-256
+------------------------------------------------------------------------------------------------------------------------------
+S1   | Baseline (DELETE, secure_delete=OFF)         |   8192 B |      N/A |    5 / 0  |   5/5 |     N/A | 5/5 (100.0%)    | MATCH  
+S2   | WAL Pasif (Sesi Aktif, secure_delete=OFF)    |   8192 B |  45352 B |    5 / 0  |   0/5 |     5/5 | 5/5 (100.0%)    | MATCH  
+S3   | WAL + Checkpoint TRUNCATE (secure_delete=OFF) |   8192 B |      0 B |    5 / 0  |   5/5 |     0/5 | 5/5 (100.0%)    | MATCH  
+S4a  | WAL + secure_delete=ON (Sebelum Checkpoint)  |   8192 B |  45352 B |    5 / 0  |   0/5 |     5/5 | 5/5 (100.0%)    | MATCH  
+S4b  | WAL + secure_delete=ON (Sesudah Checkpoint)  |   8192 B |      0 B |    5 / 0  |   0/5 |     0/5 | 0/5 (  0.0%)    | MATCH  
+S5   | WAL + VACUUM (Sanitasi Penuh)                |   8192 B |      N/A |    5 / 0  |   0/5 |     N/A | 0/5 (  0.0%)    | MATCH  
+------------------------------------------------------------------------------------------------------------------------------
+
+Contoh hasil perintah: strings evidence/S4a/cookies.db-wal | grep -E 'SESS_LAB_00[1-5]'
+  - SESS_LAB_001_a1f9c02e
+  - SESS_LAB_002_b4e8d13f
+  - SESS_LAB_003_c7d7e24a
+  - SESS_LAB_004_d2c6f35b
+  - SESS_LAB_005_e5b5a46c
+
+Bukti verifikasi sha256sum (Sampel S2 - WAL Pasif):
+  8722a2117e3c6c03eb12fcd48f45973d14755a7b80101ced5c71440e6ff8f892  cookies.db
+  9ab91e15cacb4845dd055a63e7b13710e216e3d3395d2a7bc29b5868e4f67f11  cookies.db-wal
+  Verifikasi: cookies.db: OK
+  Verifikasi: cookies.db-shm: OK
+  Verifikasi: cookies.db-wal: OK
