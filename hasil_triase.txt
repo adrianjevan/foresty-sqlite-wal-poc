@@ -1,0 +1,26 @@
+=== HASIL TRIASE FORENSIK READ-ONLY SQLITE/WAL ===
+Environment : Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39
+Python      : 3.12.3 | SQLite: 3.45.1
+Dataset     : 100 cookie sintetis (50 dihapus: id 1..50, 50 aktif: id 51..100)
+
+Kode | Skenario                                      | SQL Aktif | SQL Hapus |    .db | .db-wal | Total Recovery | SHA-256
+--------------------------------------------------------------------------------------------------------------------------
+S1   | Baseline (DELETE, secure_delete=OFF)          |        50 |         0 |  50/50 |     N/A | 50/50 (100.0%) |   MATCH
+S2   | WAL Pasif (Sesi Aktif, secure_delete=OFF)     |        50 |         0 |   0/50 |   50/50 | 50/50 (100.0%) |   MATCH
+S3   | WAL + Checkpoint TRUNCATE (secure_delete=OFF) |        50 |         0 |  50/50 |    0/50 | 50/50 (100.0%) |   MATCH
+S4a  | WAL + secure_delete=ON (Sebelum Checkpoint)   |        50 |         0 |   0/50 |   50/50 | 50/50 (100.0%) |   MATCH
+S4b  | WAL + secure_delete=ON (Sesudah Checkpoint)   |        50 |         0 |   0/50 |    0/50 |  0/50 (  0.0%) |   MATCH
+S5   | WAL + VACUUM (Sanitasi Penuh)                 |        50 |         0 |   0/50 |     N/A |  0/50 (  0.0%) |   MATCH
+--------------------------------------------------------------------------------------------------------------------------
+
+Contoh Token Terhapus yang Berhasil Dipulihkan dari S4a (cookies.db-wal):
+  - SESS_LAB_050_bcafba934466cad3
+  - SESS_LAB_049_8e8e0a7673f6382e
+  - SESS_LAB_048_219e8e13470cce72
+
+Detail Integritas SHA-256 (Sampel S2 - WAL Pasif):
+  cookies.db     : 8bf10ed5628e9218db2d76452c7233e7d385467394b60b34b982a8fb5285bc66
+  cookies.db-wal : 8843e0413d161b882ea5639a4a0e90ccbc71109c4a1bd7c3284b3ae4cea2d960
+  Status         : MATCH (identik sebelum & sesudah triase)
+
+Ringkasan JSON tersimpan di: /mnt/c/Users/Adrian/OneDrive - Telkom University/Dokumen/WRITING/poc/hasil_triase.json
